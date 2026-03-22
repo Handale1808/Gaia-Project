@@ -1,32 +1,34 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
-type Mode = 'password' | 'magic-link'
+type Mode = "login" | "sign-up";
 
 export default function LoginForm() {
-  const router = useRouter()
-  const [mode, setMode] = useState<Mode>('password')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [magicLinkSent, setMagicLinkSent] = useState(false)
+  const router = useRouter();
+  const [mode, setMode] = useState<Mode>("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit() {
-    setLoading(true)
-    setError(null)
-    const supabase = createClient()
+    setLoading(true);
+    setError(null);
+    const supabase = createClient();
 
-    if (mode === 'password') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (mode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
       if (error) {
-        setError(error.message)
+        setError(error.message);
       } else {
-        router.push('/')
-        router.refresh()
+        router.push("/");
+        router.refresh();
       }
     } else {
       const { error } = await supabase.auth.signInWithOtp({
@@ -34,39 +36,29 @@ export default function LoginForm() {
         options: {
           emailRedirectTo: `${window.location.origin}/auth/confirm`,
         },
-      })
+      });
       if (error) {
-        setError(error.message)
-      } else {
-        setMagicLinkSent(true)
-      }
+        setError(error.message);
+      } 
     }
 
-    setLoading(false)
-  }
-
-  if (magicLinkSent) {
-    return (
-      <p className="text-sm text-gray-600">
-        Check your email — a sign-in link is on its way.
-      </p>
-    )
+    setLoading(false);
   }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-2">
         <button
-          onClick={() => setMode('password')}
-          className={`text-sm px-3 py-1 rounded ${mode === 'password' ? 'bg-black text-white' : 'bg-gray-100'}`}
+          onClick={() => setMode("login")}
+          className={`text-sm px-3 py-1 rounded ${mode === "login" ? "bg-black text-white" : "bg-gray-100"}`}
         >
-          Password
+          Sign in
         </button>
         <button
-          onClick={() => setMode('magic-link')}
-          className={`text-sm px-3 py-1 rounded ${mode === 'magic-link' ? 'bg-black text-white' : 'bg-gray-100'}`}
+          onClick={() => setMode("sign-up")}
+          className={`text-sm px-3 py-1 rounded ${mode === "sign-up" ? "bg-black text-white" : "bg-gray-100"}`}
         >
-          Magic link
+          Sign up
         </button>
       </div>
 
@@ -78,7 +70,7 @@ export default function LoginForm() {
         className="border rounded px-3 py-2 text-sm"
       />
 
-      {mode === 'password' && (
+      {(mode === "login" || mode === "sign-up") && (
         <input
           type="password"
           placeholder="Password"
@@ -95,8 +87,8 @@ export default function LoginForm() {
         disabled={loading}
         className="bg-black text-white rounded px-4 py-2 text-sm disabled:opacity-50"
       >
-        {loading ? 'Loading...' : mode === 'password' ? 'Sign in' : 'Send link'}
+        {loading ? 'Loading...' : mode === 'login' ? 'Sign in' : mode === 'sign-up' ? 'Create account' : 'Send link'}
       </button>
     </div>
-  )
+  );
 }
